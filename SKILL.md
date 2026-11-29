@@ -886,6 +886,24 @@ Shots em `shots/NNNN.mp4`, keyframes `NNNN_{0,1,2}.jpg`, corte em `metadata/shot
   Conferir SEMPRE pela onda do grave e, se precisar, mexer na trilha direto no `.dangai`
   (`inicioSec` = pancada − saída do gancho; a volta da música no começo de uma parte) e
   `abrir_projeto` para recarregar (o MCP ainda não edita trilha).
+- **Render e entrega (Black Clover S02E09, 28/11):**
+  - **Só renderize quando ele pedir.** "quando termina só avisa, n renderiza pq EU MESMO vou editar":
+    terminou, avise com a lista do que mudou e espere;
+  - **Renderizar**: o botão "Renderizar" no topo, à direita (feche o painel "Vídeo pronto" antes, porque ele
+    engole o clique). Sai `<projeto>-short-N.mp4` na pasta do projeto, com N subindo a cada render. Espere
+    o arquivo novo parar de crescer (loop em segundo plano, sem ficar consultando);
+  - **Thumbnail**: depois do render abre o "Vídeo pronto" > aba **Thumbnail**, já com a thumb salva no
+    projeto (`modulos.recap.thumb`). "Salvar PNG" grava `<projeto>-short-N-thumb.png`. Deixe o painel
+    ABERTO quando ele disser "deixa aberta pra eu editar";
+  - **Ele costuma renderizar de novo com Upscale** ("to renderizando o video dnv com o upascale"). Suba
+    sempre o `short-N` mais NOVO;
+  - **Drive** (só quando ele pedir "upa"): copie o mp4 e a thumb para `K:\Meu Drive\Dangai\<Anime SxxEyy>\`
+    (Drive para desktop, conta leviclementino1). Versão nova substitui a anterior nessa pasta: apague a
+    velha, que vai pra lixeira do Drive. Confira pelo conector do Drive (`search_files` pelo título); o
+    vídeo de ~90 MB leva alguns minutos pra aparecer;
+  - quando ele cita o **minuto do episódio** ("cena 8:10 do yuno é mt boa", "14:30 SINISTRA"), use
+    `buscar_na_biblioteca {episodio, perto: "8:10", raio: 5}` (ou o `start` do `metadata/shots.json` do
+    AnCut) e um `ver_clipe` nas candidatas.
 - **Porta do MCP**: se a 47321 estiver ocupada, o Dangai sobe na 47322 (veja
   `window.dangai.modulos.claude.estado()` → `url`); o `claude mcp add` registrado aponta para a 47321,
   então use `mcp.py` com `DANGAI_MCP_PORTA`.
