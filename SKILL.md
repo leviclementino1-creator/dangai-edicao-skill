@@ -938,6 +938,7 @@ Shots em `shots/NNNN.mp4`, keyframes `NNNN_{0,1,2}.jpg`, corte em `metadata/shot
   resolução cheia: `ffmpeg -ss <t> -i <episodio.mkv> -frames:v 1`. Texto: os campos "PODER/SUPREMO"
   são PLACEHOLDER (valor vazio): preencha pelo `placeholder`. Seta escondida atrás do texto: Seta >
   **Livre** e arraste com `scripts/arrastar.mjs x1 y1 x2 y2`. Salvar de novo pede "Substituir".
+- **Palavra com Ç ou Ã** (VINGANÇA, CORAÇÃO) abre um vão maior entre as linhas (o vão é pela tinta). Desde a 2.18.7: **"Entre linhas"** (abaixo do Tamanho) aproxima — o Levi quer as palavras bem encostadas, uma em cima da outra.
 - **Frase que cita outro episódio** ("depois de ser expulso da antiga guilda" = a expulsão do
   ep 1): a cena certa é a DAQUELE episódio. No Gerar recap: ponha o episódio como **extra** e
   escolha lá (seção 3, "Episódios extras"); fora dele, `buscar_na_biblioteca` (anime/episódio).
