@@ -172,7 +172,7 @@ app, sem mexer no `.dangai` em disco, sem clicar por coordenada, sem print da te
 | ferramenta | o que faz |
 |---|---|
 | `estado` | projeto aberto, duração, nº de cenas/sons/imagens, Biblioteca |
-| `listar_cenas` (de, ate) | cena n (1 = a 1ª): início/fim, clipe, entrada, focoX, efeito, câmera, grid, zoom fixo |
+| `listar_cenas` (de, ate) | cena n (1 = a 1ª): início, duração, **a FALA da cena** (2.18.9+), clipe, entrada, focoX, efeito, câmera, grid, zoom fixo, transição/giro quando têm. Campo que falta = o `padrao` do topo |
 | `conferir` (pular[], detalhes) | **(2.18+) O CHECKLIST desta seção 3 com número, por cena** (~20–30 s, só lê): repetido fora do gancho, congela (entrada + duração > clipe − 0,1, nas duas metades), close em tela cheia sem grid (detector de rosto na janela 9:16), grid com a mesma pessoa (nomes da Biblioteca), vizinhas parecidas (o `vizinhas.py`), cena ≥ 1,4 s parada, gancho (cortes/s, cena > 1,2 s, 1ª > 1 s), seta sem Ping, música trocando > 2 vezes, SFX/música fora do volume. ERRO = regra que o Levi já cobrou; aviso = olhar no `ver_cenas`. `detalhes: true` traz movimento/rosto/vizinha de cada cena e o LUFS de cada trilha |
 | `dividir_cena` (cena, em, ocorrencia, clipe, entrada, focoX) | **(2.18+)** divide UMA cena no segundo (`em: 13.99`) ou na palavra (`em: "continuavam"`); com `clipe` a 2ª parte já entra com outro plano. Imagem própria com `rel`, câmera livre partida no corte, aba Cenas (`biblioteca.blocos`/`porBloco`) junto, valida antes de gravar; entra no `desfazer` |
 | `ver_cenas` (cenas[]) | **IMAGEM** do 1º e do último quadro de cada cena no recorte 9:16 (o folha-final, em ~1 s). **Grid (2.18+): as DUAS metades**, cada uma 1080x960 com a conta dela, linha amarela na emenda (conferido contra o MP4 do Black Clover) |
@@ -188,10 +188,23 @@ app, sem mexer no `.dangai` em disco, sem clicar por coordenada, sem print da te
 | `reconhecer_personagens` (acao, episodio, jobId, decisao) | o **Reconhecer na mão**: `iniciar`/`ver` → folhas dos grupos de rostos + do elenco; `confirmar` com os nomes; `cancelar` (seção 01) |
 | `episodios_extras` (episodio, definir) | **Gerar recap**: os episódios EXTRAS do recap (2.16.2+). Sem `definir`: principal, extras e os que dá pra adicionar; `definir: [ep_...]` troca a lista |
 | `cenas_do_recap` (episodio, frase, de, perto, personagem, busca) | **Gerar recap**, passo Cenas: sem `frase` = as frases e as cenas escolhidas; com `frase` = sugestões/perto/outras do principal ou do extra `de`, com o `arquivo` (mp4) de cada uma |
-| `escolher_cenas_do_recap` (episodio, frase, cenas) | **Gerar recap**: grava as cenas de UMA frase (travada). `cenas: [{planoIds, episodio, inSec, outSec, palavra}]` copiadas do `cenas_do_recap` |
+| `escolher_cenas_do_recap` (episodio, frases) | **Gerar recap**: grava as cenas de **TODAS as frases num pedido só** (2.18.9+): `frases: [{frase, cenas: [{planoIds, inSec, outSec, palavra}]}]` copiadas do `cenas_do_recap` (o episódio sai do `planoId`). Travadas. Uma frase errada = nada gravado. (Ainda aceita `frase` + `cenas` de uma só) |
 | `abrir_projeto` (caminho) | abre um `.dangai` |
 
 Regras de uso:
+- **ECONOMIA (2.18.9+, o Levi viu o MCP "comendo token")**: cada chamada relê a conversa INTEIRA
+  (numa sessão de 832 passos a conversa chegou a ~940 mil tokens e foram ~500 milhões lidos).
+  - **Um episódio por conversa**: terminou e entregou, a próxima edição começa numa conversa nova.
+  - **Junte**: um `editar` com todas as cenas, um `escolher_cenas_do_recap` com todas as frases,
+    um `ver_cenas` com só as cenas mexidas, e `listar_cenas de/ate` só do trecho que precisa.
+  - Não repita `listar_cenas`/`conferir`/`listar_faixas` sem ter mudado nada: o que já veio vale.
+  - Respostas: os caminhos vêm relativos a uma `pasta` (`S01E05/shots/0058.mp4`); **mande o
+    relativo de volta** (clipe, grid.clipe, arquivo, caminho, caminhos) que o MCP acha o inteiro, ou o
+    inteiro (pasta + relativo). Nome solto que existe em dois episódios dá erro (nunca chuta).
+  - Campo que falta = vazio/falso (personagens [], favorita false) ou o valor do `padrao`.
+  - O `conferir` vem em texto: ERROS primeiro, avisos agrupados por tipo com o conselho uma vez.
+  - Carregue o esquema do `editar` (ToolSearch `select:mcp__dangai__editar`) antes da 1ª chamada:
+    sem ele o lote sai errado (aconteceu no Fool Night E03). Faixa: `"A3"` ou `2` (0 = A1).
 - **Um lote por rodada** (cada `editar` valida, grava e REABRE o projeto: ~8–10 s). Junte todas as
   mudanças; depois `ver_cenas` das cenas mexidas para conferir. Lote com erro (cena que não existe,
   arquivo que não existe, campo inválido) não grava nada.
@@ -356,10 +369,11 @@ Detalhes:
    `cenas_do_recap {episodio, frase, de: <extra>, perto: "mm:ss"}` (a faixa `perto` = as cenas
    daquele minuto) ou `personagem`/`busca`. Olhe com `ver_varios {caminhos: [<arquivo>...]}` e passe
    o checklist de sempre. Na tela: seletor "Episódio" + "Perto do minuto" (12:30 + Enter).
-4. **Gravar**: `escolher_cenas_do_recap {episodio, frase, cenas: [{planoIds, episodio, inSec, outSec,
-   palavra}]}` copiando a cena como o `cenas_do_recap` devolveu (o id do extra vem com prefixo,
-   `91831777c5~0075`: não mexa). Várias cenas na frase = `palavra` crescente (a 1ª é 0). Entra
-   travada. Com a aba Cenas aberta, reabra o passo para ver.
+4. **Gravar**: `escolher_cenas_do_recap {episodio, frases: [{frase, cenas: [{planoIds, inSec, outSec,
+   palavra}]}, ...]}` — **todas as frases num pedido só** — copiando a cena como o `cenas_do_recap`
+   devolveu (o id do extra vem com prefixo, `91831777c5~0075`: não mexa; o episódio sai dele).
+   Várias cenas na frase = `palavra` crescente (a 1ª é 0). Entra travada. Com a aba Cenas aberta,
+   reabra o passo para ver.
 5. **O que NÃO faz**: o *Sugerir* sugere só do principal (frase que cita outro episódio é você quem
    escolhe); as faixas "Sugestões" da tela continuam as do principal. Tirar um extra da lista faz as
    frases com cena dele voltarem para o Sugerir.
